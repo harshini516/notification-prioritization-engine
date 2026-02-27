@@ -1,0 +1,285 @@
+# 🚀 Notification Prioritization Engine
+
+**Author:** Harshini Ravikanti  
+**Type:** System Design Solution  
+**Objective:** Intelligent notification decision system that determines whether a notification should be sent NOW, LATER, or NEVER.
+
+---
+
+## 📌 Problem Understanding
+
+Modern applications generate notifications from multiple services such as messages, reminders, alerts, promotions, and system updates. Users often receive excessive notifications, leading to alert fatigue, reduced engagement, and important alerts being ignored.
+
+The goal of this system is to intelligently decide, for every incoming notification, whether it should be:
+
+| Decision | Meaning |
+|---|---|
+| ✅ NOW | Deliver immediately |
+| ⏳ LATER | Deliver at an optimal time |
+| ❌ NEVER | Suppress to reduce unnecessary noise |
+
+The system must remain scalable, explainable, and reliable under high notification volume.
+
+---
+
+## 💡 Solution Overview
+
+The system uses a **layered decision architecture** where notifications are evaluated progressively instead of applying heavy processing at once.
+
+**Decision Pipeline**
+
+Fast Filtering → Context Evaluation → Priority Scoring → Selective AI → Final Decision
+
+### Key Benefits
+- ⚡ Low latency processing
+- 📈 Scalable architecture
+- 🔍 Explainable decisions
+- 💰 Reduced infrastructure cost
+- ✅ Reliable delivery of important alerts
+
+---
+
+## 🏗️ High-Level Architecture Components
+
+- Notification API
+- Fast Rule Filter
+- Deduplication Service
+- User Context Service
+- Alert Fatigue Controller
+- Device Awareness Service
+- Priority Scoring Engine
+- Selective AI Evaluator
+- Decision Router
+- Scheduler
+- Audit Logger
+- Monitoring System
+
+---
+
+## 🔄 Step-by-Step Architecture Flow
+
+### STEP 1 — Notification Event Input
+All notifications enter through the **Notification API**.
+
+**NotificationEvent Model**
+- event_id
+- user_id
+- event_type
+- message
+- priority_hint
+- timestamp
+- channel
+
+API:
+POST /notifications/event
+
+---
+
+### STEP 2 — Fast Rule Filter
+Quick validations are applied:
+- expired notification
+- muted category
+- restricted channel
+- critical alert type
+
+Critical alerts are prioritized instantly while invalid notifications are suppressed early.
+
+---
+
+### STEP 3 — Duplicate Prevention
+Redundant notifications are removed using:
+- Exact duplicate detection via identifiers
+- Near duplicate detection using message similarity within a short time window
+
+Duplicates are classified as NEVER, reducing spam.
+
+---
+
+### STEP 4 — User Context & Timing Awareness
+The system evaluates:
+- timezone
+- activity pattern
+- inferred sleep window
+- recent notification frequency
+
+Non-urgent notifications received during inactive periods are deferred.
+
+---
+
+### STEP 5 — Alert Fatigue Reduction
+To prevent overload, the system applies:
+- notification cooldown periods
+- per-user notification limits
+- batching low-priority updates
+- digest notifications
+- adaptive filtering based on activity
+
+---
+
+### STEP 6 — Multi-Device Awareness
+DeviceState includes:
+- device_id
+- last_active_time
+
+The system:
+- sends notifications only to the most recently active device
+- avoids cross-device duplicates
+- cancels notifications already viewed elsewhere
+
+---
+
+### STEP 7 — Priority Scoring Engine
+Signals are converted into a priority score using:
+- urgency
+- priority_hint
+- timing context
+- activity level
+- fatigue indicators
+
+This provides fast and explainable importance evaluation.
+
+---
+
+### STEP 8 — Selective AI Evaluation
+AI is triggered only when:
+- signals conflict
+- score is borderline
+- message meaning is ambiguous
+
+If AI becomes unavailable, rule-based and scoring mechanisms continue operating.
+
+---
+
+### STEP 9 — Decision Router (Final Classification)
+
+| Decision | Conditions |
+|---|---|
+| ✅ NOW | Critical or high-priority alerts |
+| ⏳ LATER | Useful but non-urgent notifications |
+| ❌ NEVER | Duplicates, muted, or low-value alerts |
+
+---
+
+### STEP 10 — Action Execution
+
+| Decision | Action |
+|---|---|
+| NOW | Delivered immediately |
+| LATER | Sent to Scheduler |
+| NEVER | Suppressed |
+
+---
+
+### STEP 11 — Scheduler Service
+Deferred notifications are queued and delivered at optimal times (for example, after sleep hours).
+
+---
+
+### STEP 12 — Audit Logging
+Each decision is recorded for explainability.
+
+**AuditLog**
+- event_id
+- decision
+- explanation
+
+API:
+GET /audit/{event_id}
+
+---
+
+### STEP 13 — Monitoring & Metrics
+The system continuously tracks:
+- delivery rate
+- suppression rate
+- duplicate detection rate
+- decision latency
+- AI usage frequency
+- user engagement metrics
+
+These metrics support continuous improvement.
+
+---
+
+### STEP 14 — Fallback Strategy
+If AI or dependent services fail:
+- rule-based and scoring logic continues
+- critical alerts are always delivered
+- notifications may be temporarily queued
+
+Important notifications are never silently lost.
+
+---
+
+## 🧩 Architecture Diagram
+
+![Notification Architecture](architecture-diagram.png)
+
+---
+
+## 📊 Example Scenarios
+
+### Scenario 1 — Promotional Notification (11:30 PM)
+Processing:
+- validated by rules
+- not duplicate
+- sleep window detected
+- fatigue control applied
+- low priority score
+
+**Decision:** ❌ NEVER  
+User is not disturbed.
+
+---
+
+### Scenario 2 — Critical Alert
+A bank transaction alert arrives at night.
+
+Fast Rule Filter identifies it as critical.
+
+**Decision:** ✅ NOW  
+Notification delivered immediately.
+
+---
+
+## 📦 Minimal Data Models
+
+### NotificationEvent
+event_id, user_id, event_type, message, priority_hint, timestamp, channel
+
+### UserContext
+timezone, activity pattern, recent notification count
+
+### DeviceState
+device_id, last_active_time
+
+### AuditLog
+event_id, decision, explanation
+
+---
+
+## 🔌 API Interfaces (Conceptual)
+
+POST /notifications/event  
+GET /notifications/status/{id}  
+POST /rules/update  
+GET /audit/{event_id}
+
+---
+
+## ✅ Design Summary
+
+This architecture balances:
+
+- ⚡ Speed — rule-first evaluation
+- 🧠 Intelligence — selective AI usage
+- 📈 Scalability — layered processing
+- 🔒 Reliability — fallback mechanisms
+- 🔍 Explainability — audit logging
+
+The system minimizes notification overload while ensuring important alerts reach users at the right time.
+
+---
+
+## 🛠️ Tools Usage (Optional)
+AI tools were used for structuring documentation. Architectural decisions and logic were manually defined.
